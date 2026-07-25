@@ -1,0 +1,8 @@
+{
+  "pages": {
+    "endpoints": {
+      "title": "Webhook Endpoints",
+      "description": "View and copy URL, headers in two formats, and body templates for each service."
+    }
+  }
+}

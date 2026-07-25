@@ -1,0 +1,8 @@
+{
+  "pages": {
+    "endpoints": {
+      "title": "Webhook 入口",
+      "description": "查看并复制各个服务的 Webhook URL、双格式 Headers 和消息体模板。"
+    }
+  }
+}

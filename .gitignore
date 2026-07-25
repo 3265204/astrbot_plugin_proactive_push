@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.uv-cache/
+.uv-python/
+.ruff-venv/
+.coverage
+htmlcov/
+.venv/
+venv/
+.idea/
+.vscode/
+*.zip
+
+# 原始截图可能包含密钥，仅提交 docs/images/ 下经过脱敏的版本。
+photo1.png

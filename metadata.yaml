@@ -1,0 +1,8 @@
+name: astrbot_plugin_webhook_receiver
+display_name: 多入口 Webhook 消息推送
+desc: 作为一个通知接收端为多个外部服务提供独立 Webhook URL、Token 和聊天路由，并向固定聊天主动推送文本和网络图片。
+short_desc: 多个外部服务通过独立入口向 AstrBot 聊天推送消息。
+version: v1.0.0
+author: 3265204 & Codex
+repo: "https://github.com/3265204/astrbot_plugin_webhook_receiver"
+astrbot_version: ">=4.18"
