@@ -15,13 +15,14 @@
 
 ---
 
+> [!IMPORTANT]
 > 首次使用请阅读“快速配置”，尤其注意复制**完整 API Key**，不要使用列表中
 > 显示的 12 位前缀。
 
 每个外部系统使用独立的 URL、Token 和目标会话，可以分别路由、停用或轮换
 密钥。插件支持 JSON、UTF-8 纯文本及网络图片。
 
-插件自带的有网页，可以到插件页面找到插件并复制生成好的URL等文本。
+插件提供独立的管理页面，可直接复制自动生成的 URL、Headers 和消息体模板。
 
 ## 安装
 
@@ -36,7 +37,7 @@ AstrBot/data/plugins/astrbot_plugin_webhook_receiver
 
 ## 快速配置
 
-1. 在 AstrBot“设置 → API Keys”创建 API Key，仅勾选 `plugin` scope，并立即
+1. 在 AstrBot “设置 → API Keys”创建 API Key，仅勾选 `plugin` scope，并立即
    复制创建页面显示的完整 Key。
 2. 打开插件配置，填写：
    - **AstrBot 对外访问地址**：例如 `https://astrbot.example.com`，必须能被
@@ -55,7 +56,7 @@ AstrBot/data/plugins/astrbot_plugin_webhook_receiver
 
 ![获取 AstrBot API Key](./docs/images/api-key-setup.png)
 
-> WARNING:
+> [!WARNING]
 > API Key 列表显示的 12 位内容只是前缀，不能用于鉴权。完整 Key 通常约
 > 47 位，并且只在创建时显示一次；如果丢失，请重新创建。除非明确了解风险，
 > 不要将有效期设为永久，也不要授予 `plugin` 之外的权限。
