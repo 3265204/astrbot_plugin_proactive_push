@@ -36,7 +36,7 @@ ASTRBOT_API_KEY_PATTERN = re.compile(r"abk_[A-Za-z0-9_-]{32,}")
 @register(
     PLUGIN_NAME,
     "3265204 & Codex",
-    "提供多个独立 Webhook 入口并向 AstrBot 会话主动推送消息",
+    "接收多来源 Webhook 通知并推送到指定 AstrBot 会话",
     PLUGIN_VERSION,
 )
 class WebhookReceiverPlugin(Star):

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./logo.png" alt="AstrBot Webhook Receiver Logo" width="150" />
-  <h1>AstrBot 多入口 Webhook Receiver</h1>
-  <p>将多个外部服务的 Webhook 安全路由到指定 AstrBot 群聊或私聊</p>
+  <h1>AstrBot 多入口 Webhook 通知推送</h1>
+  <p>接收多个外部服务的 Webhook 通知，并安全推送到指定 AstrBot 群聊或私聊</p>
   <p>
     <img src="https://img.shields.io/badge/AstrBot-plugin-5C6BC0" alt="AstrBot Plugin" />
     <img src="https://img.shields.io/badge/version-v1.0.0-00A67E" alt="Version v1.0.0" />
