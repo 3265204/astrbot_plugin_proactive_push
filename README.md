@@ -4,7 +4,7 @@
   <p>接收多个外部服务的 Webhook 通知，并安全推送到指定 AstrBot 群聊或私聊</p>
   <p>
     <img src="https://img.shields.io/badge/AstrBot-plugin-5C6BC0" alt="AstrBot Plugin" />
-    <img src="https://img.shields.io/badge/version-v1.0.0-00A67E" alt="Version v1.0.0" />
+    <img src="https://img.shields.io/badge/version-v1.1.0-00A67E" alt="Version v1.1.0" />
     <img src="https://img.shields.io/badge/AstrBot-%3E%3D4.18-2196F3" alt="AstrBot >=4.18" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10+" />
     <a href="./LICENSE">
@@ -19,8 +19,9 @@
 > 首次使用请阅读“快速配置”，尤其注意复制**完整 API Key**，不要使用列表中
 > 显示的 12 位前缀。
 
-每个外部系统使用独立的 URL、Token 和目标会话，可以分别路由、停用或轮换
-密钥。插件支持 JSON、UTF-8 纯文本及网络图片。
+每个外部系统使用独立的 URL、Token 和一组目标会话，可以分别路由、停用或
+轮换密钥。同一个 Webhook 请求会依次推送到该入口配置的全部目标 UMO。插件
+支持 JSON、UTF-8 纯文本及网络图片。
 
 插件提供独立的管理页面，可直接复制自动生成的 URL、Headers 和消息体模板。
 
@@ -45,10 +46,14 @@ AstrBot/data/plugins/astrbot_plugin_webhook_receiver
    - **AstrBot API Key**：上一步复制的完整 Key
 3. 新增 Webhook 入口，填写：
    - **入口 ID**：例如 `monitor`
-   - **推送目标 UMO**：在目标聊天发送 `/sid` 获取
+   - **推送目标 UMO**：在目标聊天发送 `/sid` 获取；点击输入框右侧的
+     “添加更多”按钮可配置多个目标
    - **Webhook Token**：为该入口设置独立随机密钥
 4. 保存并重载插件，然后打开插件详情中的“Webhook 入口”页面，复制 URL、
    Headers 和消息体模板。
+
+已有 v1.0 配置会在插件重载时自动把单个 `target_umo` 迁移为 UMO 列表，原目标
+无需重新填写。
 
 ### 获取 AstrBot API Key
 
@@ -119,6 +124,16 @@ X-Webhook-Token: 该入口的 Webhook Token
 ```json
 {"message":"{title}\n{content}\n{time}"}
 ```
+
+### 多目标投递结果
+
+插件会按配置顺序尝试全部目标，单个 UMO 失败不会阻止后续目标继续投递。重复
+或空白 UMO 会在读取配置时自动忽略。
+
+- 全部成功：HTTP `200`
+- 部分成功：HTTP `207`，响应中的 `delivered_umos` 和 `failed_deliveries`
+  分别列出成功与失败目标
+- 全部失败：HTTP `502`
 
 ## 安全建议
 

@@ -18,7 +18,7 @@
     "templates": {
       "webhook_source": {
         "name": "Webhook 入口",
-        "hint": "每个推送服务使用独立入口、Token 和目标聊天。",
+        "hint": "每个推送服务使用独立入口、Token 和一组目标聊天。",
         "display_item": "source_id",
         "hide_hint_in_list": true,
         "items": {
@@ -33,11 +33,11 @@
             "type": "bool",
             "default": true
           },
-          "target_umo": {
+          "target_umos": {
             "description": "推送目标 UMO",
-            "type": "string",
-            "default": "",
-            "hint": "在目标聊天中发送 /sid，复制 unified_msg_origin。"
+            "type": "list",
+            "default": [],
+            "hint": "在目标聊天中发送 /sid，复制 unified_msg_origin。可点击输入框右侧按钮添加多个目标；同一个 Webhook 会依次推送到全部目标。"
           },
           "webhook_token": {
             "description": "Webhook Token",

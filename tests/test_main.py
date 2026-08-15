@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import types
 import unittest
@@ -44,13 +45,17 @@ class FakeContext:
         self.routes = []
         self.sent = []
         self.send_result = True
+        self.send_results = {}
 
     def register_web_api(self, route, handler, methods, description):
         self.routes.append((route, handler, methods, description))
 
     async def send_message(self, umo, chain):
         self.sent.append((umo, chain))
-        return self.send_result
+        result = self.send_results.get(umo, self.send_result)
+        if isinstance(result, BaseException):
+            raise result
+        return result
 
 
 class FakeRequest:
@@ -95,10 +100,13 @@ def _load_plugin_module():
 
     fake_request = FakeRequest()
     web.request = fake_request
-    web.json_response = lambda data: {"status_code": 200, "body": data}
-    web.error_response = lambda message, status_code=400: {
+    web.json_response = lambda data, status_code=200, **_kwargs: {
         "status_code": status_code,
-        "body": {"status": "error", "message": message},
+        "body": data,
+    }
+    web.error_response = lambda message, status_code=400, data=None, **_kwargs: {
+        "status_code": status_code,
+        "body": {"status": "error", "message": message, "data": data},
     }
 
     sys.modules["astrbot"] = astrbot
@@ -163,6 +171,15 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             ["GET"],
         )
 
+    def test_migrates_legacy_single_target_config(self):
+        source = self.plugin.config["sources"][0]
+
+        self.assertNotIn("target_umo", source)
+        self.assertEqual(
+            source["target_umos"],
+            ["telegram:GroupMessage:123"],
+        )
+
     async def test_pushes_valid_message(self):
         FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
         FAKE_REQUEST.payload = {
@@ -174,12 +191,75 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(response["status_code"], 200)
         self.assertEqual(response["body"]["source_id"], "ci")
+        self.assertEqual(response["body"]["delivered_count"], 1)
         self.assertEqual(len(self.context.sent), 1)
         umo, chain = self.context.sent[0]
         self.assertEqual(umo, "telegram:GroupMessage:123")
         self.assertEqual(chain.messages, ["[hook] build passed"])
         self.assertEqual(chain.images, ["https://example.com/status.png"])
         self.assertFalse(chain.markdown)
+
+    async def test_pushes_one_webhook_to_multiple_targets(self):
+        targets = [
+            "telegram:GroupMessage:123",
+            "discord:GroupMessage:456",
+        ]
+        self.plugin.config["sources"][0]["target_umos"] = targets
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"message": "fan out"}
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 200)
+        self.assertEqual(response["body"]["delivered_umos"], targets)
+        self.assertEqual(response["body"]["delivered_count"], 2)
+        self.assertEqual([umo for umo, _ in self.context.sent], targets)
+        self.assertIsNot(self.context.sent[0][1], self.context.sent[1][1])
+        for _, chain in self.context.sent:
+            self.assertEqual(chain.messages, ["[hook] fan out"])
+
+    async def test_continues_after_one_target_fails(self):
+        targets = [
+            "missing:GroupMessage:404",
+            "telegram:GroupMessage:123",
+        ]
+        self.plugin.config["sources"][0]["target_umos"] = targets
+        self.context.send_results[targets[0]] = False
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"message": "fan out"}
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 207)
+        self.assertTrue(response["body"]["partial"])
+        self.assertEqual(response["body"]["delivered_umos"], [targets[1]])
+        self.assertEqual([umo for umo, _ in self.context.sent], targets)
+        self.assertEqual(
+            response["body"]["failed_deliveries"][0]["target_umo"],
+            targets[0],
+        )
+
+    async def test_reports_when_all_targets_fail(self):
+        targets = [
+            "invalid:GroupMessage:1",
+            "missing:GroupMessage:2",
+        ]
+        self.plugin.config["sources"][0]["target_umos"] = targets
+        self.context.send_results = {
+            targets[0]: ValueError("invalid umo"),
+            targets[1]: False,
+        }
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"message": "fan out"}
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 502)
+        self.assertEqual(
+            len(response["body"]["data"]["failed_deliveries"]),
+            2,
+        )
+        self.assertEqual([umo for umo, _ in self.context.sent], targets)
 
     async def test_rejects_invalid_webhook_token(self):
         FAKE_REQUEST.headers = {"x-webhook-token": "wrong"}
@@ -196,7 +276,7 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
                 "__template_key": "webhook_source",
                 "source_id": "monitor",
                 "enabled": True,
-                "target_umo": "discord:GroupMessage:456",
+                "target_umos": ["discord:GroupMessage:456"],
                 "webhook_token": "monitor-secret",
                 "message_prefix": "[monitor] ",
             }
@@ -241,6 +321,10 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             endpoint["plain_body_template"],
             "{title}\n{content}\n{time}",
         )
+        self.assertEqual(
+            endpoint["target_umos"],
+            ["telegram:GroupMessage:123"],
+        )
 
     async def test_api_key_call_cannot_list_other_endpoint_secrets(self):
         FAKE_REQUEST.username = "api_key:external-service"
@@ -262,6 +346,16 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             "完整 AstrBot API Key",
             endpoint["headers"]["X-API-Key"],
         )
+
+    def test_schema_uses_astrbot_list_control_for_targets(self):
+        root = Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "_conf_schema.json").read_text())
+        target_meta = schema["sources"]["templates"]["webhook_source"][
+            "items"
+        ]["target_umos"]
+
+        self.assertEqual(target_meta["type"], "list")
+        self.assertEqual(target_meta["default"], [])
 
 
 if __name__ == "__main__":

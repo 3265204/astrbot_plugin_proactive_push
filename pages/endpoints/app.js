@@ -66,7 +66,9 @@ function render(data) {
     const configuration = node.querySelector(".configuration");
 
     title.textContent = endpoint.source_id;
-    target.textContent = endpoint.target_umo || "未配置目标 UMO";
+    target.textContent = endpoint.target_umos?.length
+      ? endpoint.target_umos.join(" · ")
+      : "未配置目标 UMO";
     url.value = endpoint.url;
     headersJson.value = JSON.stringify(endpoint.headers, null, 2);
     headersLines.value = endpoint.header_lines;

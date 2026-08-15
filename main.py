@@ -26,7 +26,7 @@ from .webhook_payload import (
 )
 
 PLUGIN_NAME = "astrbot_plugin_webhook_receiver"
-PLUGIN_VERSION = "1.0.0"
+PLUGIN_VERSION = "1.1.0"
 
 # AstrBot 当前生成的完整开发者 API Key 为 ``abk_`` 加一段较长的字符串
 # URL-safe 随机字符；管理列表中的 12 位内容只是 key_prefix，不能用于鉴权
@@ -36,16 +36,17 @@ ASTRBOT_API_KEY_PATTERN = re.compile(r"abk_[A-Za-z0-9_-]{32,}")
 @register(
     PLUGIN_NAME,
     "3265204 & Codex",
-    "接收多来源 Webhook 通知并推送到指定 AstrBot 会话",
+    "接收多来源 Webhook 通知并推送到指定 AstrBot 会话组",
     PLUGIN_VERSION,
 )
 class WebhookReceiverPlugin(Star):
-    """接收外部 Webhook，并按入口配置推送到指定 AstrBot 会话。"""
+    """接收外部 Webhook，并按入口配置推送到一组 AstrBot 会话。"""
 
     def __init__(self, context: Context, config: AstrBotConfig):
         """保存 AstrBot 注入的上下文与配置，并注册插件扩展路由。"""
         super().__init__(context)
         self.config = config
+        self._migrate_legacy_target_umo_config()
 
         # 扩展路由最终由 AstrBot 挂载到：
         # /api/v1/plugins/extensions/<插件名>/<下方路径>
@@ -106,7 +107,10 @@ class WebhookReceiverPlugin(Star):
                 {
                     "source_id": source_id,
                     "enabled": source["enabled"],
-                    "target_umo": source["target_umo"],
+                    "target_umo": source["target_umos"][0]
+                    if source["target_umos"]
+                    else "",
+                    "target_umos": source["target_umos"],
                     "url": f"{base_url}{path}" if base_url else path,
                     "headers": {
                         "Content-Type": "application/json",
@@ -139,7 +143,7 @@ class WebhookReceiverPlugin(Star):
                     "plain_body_template": "{title}\n{content}\n{time}",
                     "configured": bool(
                         source_id
-                        and source["target_umo"]
+                        and source["target_umos"]
                         and source["webhook_token"]
                         and api_key_ready
                         and base_url
@@ -173,7 +177,7 @@ class WebhookReceiverPlugin(Star):
 
         configured_token = source["webhook_token"]
 
-        if not configured_token or not source["target_umo"]:
+        if not configured_token or not source["target_umos"]:
             return error_response(
                 "Webhook 入口尚未完整配置",
                 status_code=503,
@@ -202,7 +206,9 @@ class WebhookReceiverPlugin(Star):
         try:
             webhook = validate_webhook_payload(
                 payload,
-                default_umo=source["target_umo"],
+                # 动态目标始终关闭。校验器只需要一个非空默认值；实际投递
+                # 会遍历入口配置中的全部 target_umos。
+                default_umo=source["target_umos"][0],
                 allow_dynamic_target=False,
                 max_message_length=self._config_int(
                     "max_message_length",
@@ -220,68 +226,106 @@ class WebhookReceiverPlugin(Star):
         except PayloadValidationError as exc:
             return error_response(exc.message, status_code=exc.status_code)
 
-        chain = MessageChain()
+        delivered_umos = []
+        failed_deliveries = []
 
-        # MessageChain 是 AstrBot 的标准消息容器；按“文本、图片、渲染模式”
-        # 组装后，统一交给 Context.send_message 主动发送。
+        # 每个目标都创建独立 MessageChain，避免某个平台适配器在发送时修改
+        # 消息对象，进而影响后续目标。单个目标失败不会阻止其他目标继续投递。
+        for target_umo in source["target_umos"]:
+            chain = self._message_chain(source, webhook)
+            try:
+                sent = await self.context.send_message(target_umo, chain)
+            except ValueError:
+                logger.warning(
+                    "Webhook target UMO is invalid "
+                    "(request_id=%s, source=%s, umo=%s)",
+                    request_id,
+                    source_id,
+                    target_umo,
+                )
+                failed_deliveries.append(
+                    {"target_umo": target_umo, "reason": "target_umo 格式无效"}
+                )
+                continue
+            # 不同 AstrBot 平台适配器可能抛出各自的异常类型。扩展 API
+            # 边界统一捕获、记录，并继续尝试剩余目标。
+            except Exception:  # noqa: BLE001
+                logger.exception(
+                    "Webhook message delivery failed "
+                    "(request_id=%s, source=%s, umo=%s)",
+                    request_id,
+                    source_id,
+                    target_umo,
+                )
+                failed_deliveries.append(
+                    {"target_umo": target_umo, "reason": "消息推送失败"}
+                )
+                continue
+
+            if not sent:
+                logger.warning(
+                    "Webhook target platform was not found "
+                    "(request_id=%s, source=%s, umo=%s)",
+                    request_id,
+                    source_id,
+                    target_umo,
+                )
+                failed_deliveries.append(
+                    {
+                        "target_umo": target_umo,
+                        "reason": "找不到 target_umo 对应的平台实例",
+                    }
+                )
+                continue
+
+            delivered_umos.append(target_umo)
+            logger.info(
+                "Webhook message delivered "
+                "(request_id=%s, source=%s, umo=%s, images=%d)",
+                request_id,
+                source_id,
+                target_umo,
+                len(webhook.image_urls),
+            )
+
+        response_data = {
+            "request_id": request_id,
+            "source_id": source_id,
+            "target_umos": source["target_umos"],
+            "delivered_umos": delivered_umos,
+            "delivered_count": len(delivered_umos),
+            "failed_deliveries": failed_deliveries,
+        }
+        if not delivered_umos:
+            return error_response(
+                "所有目标均推送失败，请检查入口配置和 AstrBot 日志",
+                status_code=502,
+                data=response_data,
+            )
+        if failed_deliveries:
+            return json_response(
+                {"ok": False, "partial": True, **response_data},
+                status_code=207,
+            )
+
+        return json_response(
+            {
+                "ok": True,
+                "partial": False,
+                **response_data,
+            }
+        )
+
+    @staticmethod
+    def _message_chain(source: dict, webhook) -> MessageChain:
+        """为单个投递目标创建独立的 AstrBot 消息链。"""
+        chain = MessageChain()
         if webhook.message:
             chain.message(f"{source['message_prefix']}{webhook.message}")
         for image_url in webhook.image_urls:
             chain.url_image(image_url)
         chain.use_markdown(source["use_markdown"])
-
-        try:
-            sent = await self.context.send_message(webhook.target_umo, chain)
-        except ValueError:
-            logger.warning(
-                "Webhook target UMO is invalid (request_id=%s, source=%s, umo=%s)",
-                request_id,
-                source_id,
-                webhook.target_umo,
-            )
-            return error_response("target_umo 格式无效", status_code=400)
-        # 不同 AstrBot 平台适配器可能抛出各自的异常类型。扩展 API 边界统一
-        # 捕获、记录并转换为 HTTP 502，避免单次推送导致插件处理器崩溃。
-        except Exception:  # noqa: BLE001
-            logger.exception(
-                "Webhook message delivery failed (request_id=%s, source=%s, umo=%s)",
-                request_id,
-                source_id,
-                webhook.target_umo,
-            )
-            return error_response(
-                "消息推送失败，请检查 AstrBot 日志",
-                status_code=502,
-            )
-
-        if not sent:
-            logger.warning(
-                "Webhook target platform was not found "
-                "(request_id=%s, source=%s, umo=%s)",
-                request_id,
-                source_id,
-                webhook.target_umo,
-            )
-            return error_response(
-                "找不到 target_umo 对应的平台实例",
-                status_code=404,
-            )
-
-        logger.info(
-            "Webhook message delivered (request_id=%s, source=%s, umo=%s, images=%d)",
-            request_id,
-            source_id,
-            webhook.target_umo,
-            len(webhook.image_urls),
-        )
-        return json_response(
-            {
-                "ok": True,
-                "request_id": request_id,
-                "source_id": source_id,
-                "target_umo": webhook.target_umo,
-            }
-        )
+        return chain
 
     async def _read_payload(self):
         """兼容 JSON 对象、JSON 字符串和 UTF-8 纯文本请求体，以满足一些特殊的客户端诸如MAA的项目规范。"""
@@ -320,7 +364,7 @@ class WebhookReceiverPlugin(Star):
                 {
                     "source_id": source_id,
                     "enabled": bool(item.get("enabled", True)),
-                    "target_umo": self._dict_text(item, "target_umo"),
+                    "target_umos": self._dict_text_list(item, "target_umos"),
                     "webhook_token": self._dict_text(
                         item,
                         "webhook_token",
@@ -332,6 +376,38 @@ class WebhookReceiverPlugin(Star):
                 }
             )
         return sources
+
+    def _migrate_legacy_target_umo_config(self) -> None:
+        """把 v1.0 的单个 target_umo 原地迁移为 target_umos 列表。"""
+        sources = self.config.get("sources", [])
+        if not isinstance(sources, list):
+            return
+
+        changed = False
+        for item in sources:
+            if not isinstance(item, dict):
+                continue
+
+            target_umos = self._text_list(item.get("target_umos"))
+            legacy_target = self._dict_text(item, "target_umo")
+            if not target_umos and legacy_target:
+                target_umos = [legacy_target]
+            if item.get("target_umos") != target_umos:
+                item["target_umos"] = target_umos
+                changed = True
+            if "target_umo" in item:
+                item.pop("target_umo")
+                changed = True
+
+        if not changed:
+            return
+
+        save_config = getattr(self.config, "save_config", None)
+        if callable(save_config):
+            try:
+                save_config()
+            except Exception:  # noqa: BLE001
+                logger.exception("Failed to persist target_umo config migration")
 
     def _find_source(self, source_id: str) -> dict | None:
         """按 URL 中的来源 ID 查找已规范化的入口配置。"""
@@ -345,6 +421,30 @@ class WebhookReceiverPlugin(Star):
         """安全读取 template_list 字典中的字符串字段。"""
         item = value.get(key, "")
         return item.strip() if isinstance(item, str) else ""
+
+    @classmethod
+    def _dict_text_list(cls, value: dict, key: str) -> list[str]:
+        """读取字符串列表，过滤空项并按配置顺序去重。"""
+        return cls._text_list(value.get(key, []))
+
+    @staticmethod
+    def _text_list(value) -> list[str]:
+        """兼容字符串或列表，并返回去重后的非空字符串列表。"""
+        values = [value] if isinstance(value, str) else value
+        if not isinstance(values, list):
+            return []
+
+        result = []
+        seen = set()
+        for item in values:
+            if not isinstance(item, str):
+                continue
+            text = item.strip()
+            if not text or text in seen:
+                continue
+            seen.add(text)
+            result.append(text)
+        return result
 
     def _config_text(self, key: str) -> str:
         """安全读取 AstrBotConfig 中的字符串字段。"""

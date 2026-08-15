@@ -1,8 +1,8 @@
 name: astrbot_plugin_webhook_receiver
 display_name: 多入口 Webhook 通知推送
-desc: 接收多个外部服务发送的 Webhook 通知，并将文本或网络图片安全推送到指定的 AstrBot 群聊或私聊。
-short_desc: 接收多来源 Webhook 通知并推送到指定 AstrBot 会话。
-version: v1.0.0
+desc: 接收多个外部服务发送的 Webhook 通知，并将文本或网络图片安全推送到一组指定的 AstrBot 群聊或私聊。
+short_desc: 接收多来源 Webhook 通知并推送到指定 AstrBot 会话组。
+version: v1.1.0
 author: 3265204 & Codex
 repo: "https://github.com/3265204/astrbot_plugin_webhook_receiver"
 astrbot_version: ">=4.18"
