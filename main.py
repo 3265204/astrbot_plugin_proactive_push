@@ -21,6 +21,7 @@ from astrbot.api.star import Context, Star, register
 from astrbot.api.web import error_response, json_response, request
 
 from .webhook_payload import (
+    DEFAULT_MAX_BASE64_IMAGE_MIB,
     PayloadValidationError,
     validate_webhook_payload,
 )
@@ -222,6 +223,12 @@ class WebhookReceiverPlugin(Star):
                     minimum=0,
                     maximum=20,
                 ),
+                max_base64_image_mib=self._config_int(
+                    "max_base64_image_mib",
+                    default=DEFAULT_MAX_BASE64_IMAGE_MIB,
+                    minimum=1,
+                    maximum=100,
+                ),
             )
         except PayloadValidationError as exc:
             return error_response(exc.message, status_code=exc.status_code)
@@ -285,7 +292,7 @@ class WebhookReceiverPlugin(Star):
                 request_id,
                 source_id,
                 target_umo,
-                len(webhook.image_urls),
+                len(webhook.image_urls) + len(webhook.image_base64),
             )
 
         response_data = {
@@ -324,6 +331,8 @@ class WebhookReceiverPlugin(Star):
             chain.message(f"{source['message_prefix']}{webhook.message}")
         for image_url in webhook.image_urls:
             chain.url_image(image_url)
+        for image_base64 in webhook.image_base64:
+            chain.base64_image(image_base64)
         chain.use_markdown(source["use_markdown"])
         return chain
 

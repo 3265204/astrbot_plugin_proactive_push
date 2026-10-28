@@ -21,7 +21,7 @@
 
 每个外部系统使用独立的 URL、Token 和一组目标会话，可以分别路由、停用或
 轮换密钥。同一个 Webhook 请求会依次推送到该入口配置的全部目标 UMO。插件
-支持 JSON、UTF-8 纯文本及网络图片。
+支持 JSON、UTF-8 纯文本、网络图片及 Base64 图片。
 
 插件提供独立的管理页面，可直接复制自动生成的 URL、Headers 和消息体模板。
 
@@ -124,6 +124,56 @@ X-Webhook-Token: 该入口的 Webhook Token
 ```json
 {"message":"{title}\n{content}\n{time}"}
 ```
+
+#### Base64 图片（无需图床）
+
+NAS 等服务可以把本地图片编码后直接放入 `image_base64`，支持单个字符串或
+字符串数组；可以只发图片，也可以与文字、`image_urls` 一起发送：
+
+```json
+{
+  "message": "NAS 任务完成",
+  "image_base64": ["data:image/png;base64,<图片的完整 Base64 编码>"]
+}
+```
+
+也支持不带 `data:image/...;base64,` 前缀的纯 Base64 字符串。以上尖括号内容
+是占位说明，调用时需替换为实际编码。插件校验编码和大小，图片格式是否可发送
+取决于目标平台；无需配置图片存储或访问地址。
+
+例如，Python 脚本可以读取本地图片后调用入口（使用 Python 标准库）：
+
+```python
+import base64
+import json
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+payload = {
+    "message": "NAS 任务完成",
+    "image_base64": base64.b64encode(Path("status.png").read_bytes()).decode("ascii"),
+}
+request = Request(
+    "https://astrbot.example.com/api/v1/plugins/extensions/astrbot_plugin_webhook_receiver/push/nas",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={
+        "Content-Type": "application/json",
+        "X-API-Key": "完整 AstrBot API Key",
+        "X-Webhook-Token": "该入口的 Webhook Token",
+    },
+    method="POST",
+)
+with urlopen(request, timeout=30) as response:
+    print(response.read().decode("utf-8"))
+```
+
+- `image_urls` 和 `image_base64` 合计受 `max_images` 限制（默认 5 张）。
+- 单张 Base64 图片默认允许解码后最大 20 MiB，可在插件配置的“单张 Base64 图片
+  大小上限（MiB）”（`max_base64_image_mib`）中调整，范围 1–100 MiB。
+  超限返回 HTTP `413`；编码无效返回 `400`。
+- 发送顺序为文字、URL 图片、Base64 图片。Base64 请求体约比原图片大三分之一，
+  还需满足 AstrBot 和反向代理自身的请求体大小限制。例如，一张 20 MiB 原图
+  编码后约为 26.7 MiB；目标聊天平台也可能有独立的图片大小限制。
 
 ### 多目标投递结果
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import importlib.util
 import json
 import sys
@@ -8,6 +9,10 @@ import unittest
 from pathlib import Path
 
 VALID_API_KEY = "abk_" + ("a" * 43)
+PNG_BASE64 = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8A"
+    "AwMCAO+aWQ0AAAAASUVORK5CYII="
+)
 
 
 class FakeLogger:
@@ -25,6 +30,7 @@ class FakeMessageChain:
     def __init__(self):
         self.messages = []
         self.images = []
+        self.base64_images = []
         self.markdown = None
 
     def message(self, value):
@@ -33,6 +39,10 @@ class FakeMessageChain:
 
     def url_image(self, value):
         self.images.append(value)
+        return self
+
+    def base64_image(self, value):
+        self.base64_images.append(value)
         return self
 
     def use_markdown(self, value):
@@ -217,6 +227,81 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNot(self.context.sent[0][1], self.context.sent[1][1])
         for _, chain in self.context.sent:
             self.assertEqual(chain.messages, ["[hook] fan out"])
+
+    async def test_pushes_base64_only_without_text_or_url(self):
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"image_base64": PNG_BASE64}
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 200)
+        _, chain = self.context.sent[0]
+        self.assertEqual(chain.messages, [])
+        self.assertEqual(chain.images, [])
+        self.assertEqual(chain.base64_images, [PNG_BASE64])
+
+    async def test_large_base64_image_uses_default_or_configured_size_limit(self):
+        # A 6 MiB payload exceeds the old fixed limit but fits the new default.
+        encoded = base64.b64encode(b"x" * (6 * 1024 * 1024)).decode("ascii")
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"image_base64": encoded}
+        for limit, expected_status in ((None, 200), (1, 413), (8, 200)):
+            with self.subTest(limit_mib=limit):
+                self.context.sent.clear()
+                if limit is not None:
+                    self.plugin.config["max_base64_image_mib"] = limit
+                response = await self.plugin.push("ci")
+                self.assertEqual(response["status_code"], expected_status)
+                if expected_status == 200:
+                    self.assertEqual(
+                        self.context.sent[0][1].base64_images, [encoded]
+                    )
+                else:
+                    self.assertEqual(self.context.sent, [])
+
+    async def test_pushes_mixed_images_to_each_target_after_one_failure(self):
+        targets = ["missing:GroupMessage:404", "telegram:GroupMessage:123"]
+        self.plugin.config["sources"][0]["target_umos"] = targets
+        self.context.send_results[targets[0]] = False
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {
+            "message": "status",
+            "image_urls": ["https://example.com/status.png"],
+            "image_base64": [f"data:image/png;base64,{PNG_BASE64}"],
+        }
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 207)
+        self.assertEqual(response["body"]["delivered_umos"], [targets[1]])
+        self.assertEqual([umo for umo, _ in self.context.sent], targets)
+        self.assertIsNot(self.context.sent[0][1], self.context.sent[1][1])
+        for _, chain in self.context.sent:
+            self.assertEqual(chain.messages, ["[hook] status"])
+            self.assertEqual(chain.images, ["https://example.com/status.png"])
+            self.assertEqual(chain.base64_images, [PNG_BASE64])
+
+    async def test_rejects_invalid_base64_without_delivering_text(self):
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {"message": "status", "image_base64": "invalid!"}
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 400)
+        self.assertEqual(self.context.sent, [])
+
+    async def test_rejects_mixed_images_over_configured_count(self):
+        self.plugin.config["max_images"] = 1
+        FAKE_REQUEST.headers = {"x-webhook-token": "test-secret"}
+        FAKE_REQUEST.payload = {
+            "image_urls": ["https://example.com/status.png"],
+            "image_base64": PNG_BASE64,
+        }
+
+        response = await self.plugin.push("ci")
+
+        self.assertEqual(response["status_code"], 413)
+        self.assertEqual(self.context.sent, [])
 
     async def test_continues_after_one_target_fails(self):
         targets = [

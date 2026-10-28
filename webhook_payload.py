@@ -6,9 +6,13 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
+
+DEFAULT_MAX_BASE64_IMAGE_MIB = 20
 
 
 class PayloadValidationError(ValueError):
@@ -27,6 +31,7 @@ class ValidatedWebhook:
     message: str
     image_urls: tuple[str, ...]
     target_umo: str
+    image_base64: tuple[str, ...] = ()
 
 
 def validate_webhook_payload(
@@ -36,6 +41,7 @@ def validate_webhook_payload(
     allow_dynamic_target: bool,
     max_message_length: int,
     max_images: int,
+    max_base64_image_mib: int = DEFAULT_MAX_BASE64_IMAGE_MIB,
 ) -> ValidatedWebhook:
     """校验外部输入，并返回仅包含安全、规范化字段的消息对象。
 
@@ -47,9 +53,14 @@ def validate_webhook_payload(
 
     message = _extract_message(payload)
     image_urls = _extract_image_urls(payload, max_images=max_images)
+    image_base64 = _extract_base64_images(
+        payload,
+        max_images=max_images - len(image_urls),
+        max_image_bytes=max_base64_image_mib * 1024 * 1024,
+    )
 
-    if not message and not image_urls:
-        raise PayloadValidationError("message 和 image_urls 不能同时为空")
+    if not message and not image_urls and not image_base64:
+        raise PayloadValidationError("message、image_urls 和 image_base64 不能同时为空")
     if len(message) > max_message_length:
         raise PayloadValidationError(
             f"message 超过最大长度 {max_message_length}",
@@ -77,6 +88,7 @@ def validate_webhook_payload(
         message=message,
         image_urls=image_urls,
         target_umo=target_umo,
+        image_base64=image_base64,
     )
 
 
@@ -121,3 +133,54 @@ def _extract_image_urls(
             raise PayloadValidationError("image_urls 只允许有效的 http/https URL")
         image_urls.append(url)
     return tuple(image_urls)
+
+
+def _extract_base64_images(
+    payload: dict[str, Any],
+    *,
+    max_images: int,
+    max_image_bytes: int,
+) -> tuple[str, ...]:
+    """接收纯 Base64 或图片 Data URL，校验后交给 AstrBot 原生图片接口。"""
+    value = payload.get("image_base64", [])
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        raise PayloadValidationError("image_base64 必须是字符串或字符串数组")
+    if len(value) > max_images:
+        raise PayloadValidationError(
+            "image_urls 和 image_base64 的图片总数超过 max_images 限制",
+            status_code=413,
+        )
+
+    images = []
+    max_encoded_length = 4 * ((max_image_bytes + 2) // 3)
+    size_error = f"单张 Base64 图片解码后不能超过 {max_image_bytes // (1024 * 1024)} MiB"
+    for item in value:
+        if not isinstance(item, str):
+            raise PayloadValidationError("image_base64 中的每一项都必须是字符串")
+        encoded = item.strip()
+        if encoded.startswith("data:"):
+            header, separator, encoded = encoded.partition(",")
+            if (
+                not separator
+                or not header.startswith("data:image/")
+                or not header.endswith(";base64")
+                or not header[len("data:image/") : -len(";base64")]
+            ):
+                raise PayloadValidationError("image_base64 的 Data URL 必须是图片 Base64")
+        # 在解码前限制长度，避免对明显超限的数据分配解码缓冲区。
+        if len(encoded) > max_encoded_length:
+            raise PayloadValidationError(size_error, status_code=413)
+        try:
+            decoded = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise PayloadValidationError("image_base64 必须是有效的 Base64 编码") from exc
+        if not decoded:
+            raise PayloadValidationError("image_base64 图片内容不能为空")
+        if len(decoded) > max_image_bytes:
+            raise PayloadValidationError(size_error, status_code=413)
+        images.append(encoded)
+    return tuple(images)

@@ -72,6 +72,12 @@
     "description": "单次最多图片数",
     "type": "int",
     "default": 5,
-    "hint": "允许范围 0-20，仅接受 http/https 图片 URL。"
+    "hint": "允许范围 0-20，URL 与 Base64 图片合计计数。"
+  },
+  "max_base64_image_mib": {
+    "description": "单张 Base64 图片大小上限（MiB）",
+    "type": "int",
+    "default": 20,
+    "hint": "按解码后的原图大小计算，允许范围 1-100。Base64 编码后体积约增加三分之一，还需满足 AstrBot、反向代理和目标平台自身的大小限制。"
   }
 }
