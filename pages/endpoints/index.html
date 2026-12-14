@@ -3,88 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Webhook 入口</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>主动推送中心</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <div>
-          <p class="eyebrow">ASTRBOT PLUGIN</p>
-          <h1>Webhook 入口</h1>
-          <p class="subtitle">
-            每个外部服务使用独立 URL 和 Token，可分别路由、停用和轮换。
-          </p>
-        </div>
-        <button id="refresh" class="secondary" type="button">刷新</button>
-      </header>
-
-      <div id="notice" class="notice" hidden></div>
-      <section id="content" class="grid" aria-live="polite"></section>
+    <header>
+      <div class="shell top">
+        <div class="brand"><img src="./icon.png" alt="" width="42" height="42" />主动推送中心</div>
+        <nav aria-label="管理中心"></nav>
+        <button class="icon-button" id="refresh" type="button" title="刷新" aria-label="刷新"></button>
+      </div>
+    </header>
+    <main class="shell">
+      <div id="notice" role="alert" hidden></div>
+      <section id="view" aria-live="polite" aria-busy="true"></section>
     </main>
-
-    <!-- AstrBot Page 根据后端返回的入口数组，为每个来源克隆一张配置卡片。 -->
-    <template id="endpoint-template">
-      <article class="card">
-        <div class="card-title">
-          <div>
-            <span class="status"></span>
-            <h2></h2>
-          </div>
-          <span class="target"></span>
-        </div>
-
-        <label>
-          Webhook URL
-          <div class="copy-row">
-            <input class="url" readonly />
-            <button class="copy-url" type="button">复制</button>
-          </div>
-        </label>
-
-        <label>
-          Headers（JSON 对象格式）
-          <div class="copy-row">
-            <textarea class="headers-json" rows="6" readonly></textarea>
-            <button class="copy-headers-json" type="button">复制</button>
-          </div>
-        </label>
-
-        <label>
-          Headers（逐行 Key: Value 格式）
-          <div class="copy-row">
-            <textarea class="headers-lines" rows="3" readonly></textarea>
-            <button class="copy-headers-lines" type="button">复制</button>
-          </div>
-        </label>
-
-        <p class="header-hint">
-          不同调用方支持的 Headers 输入格式不同，请从上面两种格式中选择。
-        </p>
-
-        <label>
-          消息体模板（JSON）
-          <div class="copy-row">
-            <textarea class="body-json" rows="3" readonly></textarea>
-            <button class="copy-body-json" type="button">复制</button>
-          </div>
-        </label>
-
-        <label>
-          消息体模板（UTF-8 纯文本）
-          <div class="copy-row">
-            <textarea class="body-plain" rows="3" readonly></textarea>
-            <button class="copy-body-plain" type="button">复制</button>
-          </div>
-        </label>
-
-        <p class="header-hint">
-          JSON 与纯文本均可接收；调用方任选其支持的一种消息体格式。
-        </p>
-        <p class="configuration"></p>
-      </article>
-    </template>
-
+    <dialog aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status" hidden></div>
     <script type="module" src="./app.js"></script>
   </body>
 </html>

@@ -94,6 +94,8 @@ def _load_plugin_module():
     astrbot = types.ModuleType("astrbot")
     api = types.ModuleType("astrbot.api")
     event = types.ModuleType("astrbot.api.event")
+    agents = types.ModuleType("astrbot.api.agents")
+    provider = types.ModuleType("astrbot.api.provider")
     star = types.ModuleType("astrbot.api.star")
     web = types.ModuleType("astrbot.api.web")
 
@@ -104,6 +106,20 @@ def _load_plugin_module():
     api.AstrBotConfig = dict
     api.logger = FakeLogger()
     event.MessageChain = FakeMessageChain
+    event.AstrMessageEvent = object
+    event.filter = types.SimpleNamespace(
+        command=lambda *_args, **_kw: lambda fn: fn,
+        on_llm_request=lambda: lambda fn: fn,
+        llm_tool=lambda *_args, **_kw: lambda fn: fn,
+    )
+    provider.ProviderRequest = object
+
+    class FakeTextPart(types.SimpleNamespace):
+        def mark_as_temp(self):
+            self._no_save = True
+            return self
+
+    agents.TextPart = FakeTextPart
     star.Context = FakeContext
     star.Star = FakeStar
     star.register = lambda *_args, **_kwargs: lambda cls: cls
@@ -122,6 +138,8 @@ def _load_plugin_module():
     sys.modules["astrbot"] = astrbot
     sys.modules["astrbot.api"] = api
     sys.modules["astrbot.api.event"] = event
+    sys.modules["astrbot.api.agents"] = agents
+    sys.modules["astrbot.api.provider"] = provider
     sys.modules["astrbot.api.star"] = star
     sys.modules["astrbot.api.web"] = web
 
@@ -146,7 +164,7 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         FAKE_REQUEST.raw_body = b""
         FAKE_REQUEST.username = "admin"
         self.context = FakeContext()
-        self.plugin = PLUGIN_MODULE.WebhookReceiverPlugin(
+        self.plugin = PLUGIN_MODULE.ProactivePushPlugin(
             self.context,
             {
                 "callback_base_url": "https://astrbot.example.com",

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>个人同步</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f9f7f2;color:#241f17;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+main{background:white;border-radius:32px;width:min(100%,400px);min-width:0;text-align:center;padding:32px}
+h1{font-size:26px;margin:0 0 8px}
+small{display:block;color:#62594b;font-size:15px;overflow-wrap:anywhere}
+strong{display:block;font-size:18px;overflow-wrap:anywhere}
+figure{background:#fff;border-radius:24px;margin:20px auto 12px;width:100%;max-width:300px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid #e5ded1}
+img{width:100%;display:block;image-rendering:pixelated}
+time{display:block;color:#805500;font-variant-numeric:tabular-nums;font-size:15px}
+button,input{background:#ffbf2e;color:#332100;font:inherit;font-weight:600;border:none;border-radius:26px;width:100%;padding:13px;margin-top:20px;cursor:pointer}
+input{background:#f4f0e8;font-size:13px;cursor:text;font-weight:400}
+button:disabled{opacity:.55;cursor:default}
+@media(prefers-color-scheme:dark){body{background:#191712;color:#f5efe4}main{background:#28251f}small{color:#d1c6b3}time{color:#ffbf2e}}
+</style>
+<main>
+<h1>扫码连接</h1>
+<strong>$device</strong>
+<small>$host</small>
+<figure><img id="code" alt="一次性配对二维码" src="$qr"></figure>
+<time id="time"></time>
+<button id="copy" type="button">复制配对链接</button>
+<input id="link" type="text" aria-label="配对链接" readonly hidden value="$link">
+</main>
+<script>
+const time = document.getElementById('time'), link = document.getElementById('link');
+const copy = document.getElementById('copy');
+function update() {
+  const left = Math.ceil(($expires - Date.now()) / 1000);
+  if (left <= 0) {
+    document.querySelector('figure').remove();
+    time.textContent = '配对码已过期';
+    link.remove();
+    copy.remove();
+    return;
+  }
+  time.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' 后过期';
+  setTimeout(update, 1000);
+}
+copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(link.value);
+    copy.textContent = '已复制';
+    setTimeout(() => copy.textContent = '复制配对链接', 2000);
+  } catch {
+    link.hidden = false;
+    link.select();
+  }
+};
+update();
+</script>
+</html>

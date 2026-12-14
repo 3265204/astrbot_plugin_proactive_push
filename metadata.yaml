@@ -1,8 +1,20 @@
 name: astrbot_plugin_webhook_receiver
-display_name: 多入口 Webhook 通知推送
-desc: 接收多个外部服务发送的 Webhook 通知，并将文本或网络图片安全推送到一组指定的 AstrBot 群聊或私聊。
-short_desc: 接收多来源 Webhook 通知并推送到指定 AstrBot 会话组。
-version: v1.1.0
-author: 3265204 & Codex
+display_name: 主动推送助手
+desc: 原「多入口 Webhook 通知推送」。按偏好筛选日程、邮件和设备通知，主动发送提醒、建议和每日简报。支持多成员和兴趣分享。特别感谢 gangcaiyoule，邮箱代码改编自其 astrbot_plugin_mail_notify（AGPL-3.0）。
+short_desc: 原「多入口 Webhook 通知推送」。AI 主动整理日程、邮件和兴趣提醒。感谢 gangcaiyoule 提供的邮箱插件代码。
+version: v2.0.0
+author: "3265204"
 repo: "https://github.com/3265204/astrbot_plugin_webhook_receiver"
-astrbot_version: ">=4.18"
+category: productivity
+tags:
+  - 主动推送
+  - Google 日历
+  - 邮件
+  - Webhook
+  - 多设备
+astrbot_version: ">=4.30.4"
+views:
+  - name: endpoints
+    target: plugin_page
+    title: 主动推送中心
+    icon: logo.png

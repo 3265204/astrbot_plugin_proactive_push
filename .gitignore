@@ -15,3 +15,13 @@ venv/
 
 # 原始截图可能包含密钥，仅提交 docs/images/ 下经过脱敏的版本。
 photo1.png
+
+.DS_Store
+data/
+.env
+.env.*
+*.sqlite*
+*.db
+*_config.json
+*.pem
+*.key

@@ -1,8 +1,14 @@
 {
+  "config": {
+    "astrbot_plugin_webhook_receiver": {
+      "description": "Proactive Push Center",
+      "hint": "Select Proactive Push Center in the sidebar or click the monitor icon on the plugin card."
+    }
+  },
   "pages": {
     "endpoints": {
-      "title": "Webhook Endpoints",
-      "description": "View and copy URL, headers in two formats, and body templates for each service."
+      "title": "Proactive Push Center",
+      "description": "Manage members, AI alerts, Google Calendar, paired devices, email accounts, webhooks, MCP and sync rules."
     }
   }
 }

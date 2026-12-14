@@ -1,8 +1,14 @@
 {
+  "config": {
+    "astrbot_plugin_webhook_receiver": {
+      "description": "主动推送中心",
+      "hint": "在左侧「扩展功能」中打开「主动推送中心」，或点击插件卡片上的显示器图标「打开视图」。"
+    }
+  },
   "pages": {
     "endpoints": {
-      "title": "Webhook 入口",
-      "description": "查看并复制各个服务的 Webhook URL、双格式 Headers 和消息体模板。"
+      "title": "主动推送中心",
+      "description": "管理成员、AI 主动提醒、Google 日历、设备配对、邮箱、Webhook、MCP 和同步规则。"
     }
   }
 }

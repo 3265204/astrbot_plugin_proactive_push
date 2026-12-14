@@ -3,14 +3,17 @@
     "description": "AstrBot 对外访问地址",
     "type": "string",
     "default": "",
-    "hint": "例如 https://astrbot.example.com 或 http://192.168.1.10:6185，用于生成可复制的 Webhook URL。末尾不要填写路径。"
+    "hint": "例如 https://astrbot.example.com 或 http://192.168.1.10:6185，用于生成可复制的 Webhook URL。末尾不要填写路径。",
+    "invisible": true
   },
   "astrbot_api_key": {
     "description": "AstrBot API Key",
     "type": "string",
     "default": "",
     "hint": "在 AstrBot 设置的 API Keys 页面创建，只授予 plugin scope。必须在创建成功时复制约 47 位的完整 Key；列表中的 12 位前缀不能用于鉴权。",
-    "obvious_hint": true
+    "obvious_hint": true,
+    "invisible": true,
+    "secret": true
   },
   "sources": {
     "description": "Webhook 入口",
@@ -44,7 +47,8 @@
             "type": "string",
             "default": "",
             "hint": "为这个入口设置独立的长随机密钥。",
-            "obvious_hint": true
+            "obvious_hint": true,
+            "secret": true
           },
           "message_prefix": {
             "description": "消息前缀",
@@ -60,24 +64,563 @@
           }
         }
       }
-    }
+    },
+    "invisible": true
   },
   "max_message_length": {
     "description": "单条消息最大字符数",
     "type": "int",
     "default": 4000,
-    "hint": "允许范围 1-100000，超长请求返回 HTTP 413。"
+    "hint": "允许范围 1-100000，超长请求返回 HTTP 413。",
+    "invisible": true
   },
   "max_images": {
     "description": "单次最多图片数",
     "type": "int",
     "default": 5,
-    "hint": "允许范围 0-20，URL 与 Base64 图片合计计数。"
+    "hint": "允许范围 0-20，URL 与 Base64 图片合计计数。",
+    "invisible": true
   },
   "max_base64_image_mib": {
     "description": "单张 Base64 图片大小上限（MiB）",
     "type": "int",
     "default": 20,
-    "hint": "按解码后的原图大小计算，允许范围 1-100。Base64 编码后体积约增加三分之一，还需满足 AstrBot、反向代理和目标平台自身的大小限制。"
+    "hint": "按解码后的原图大小计算，允许范围 1-100。Base64 编码后体积约增加三分之一，还需满足 AstrBot、反向代理和目标平台自身的大小限制。",
+    "invisible": true
+  },
+  "mail_accounts": {
+    "type": "template_list",
+    "description": "邮箱账户列表",
+    "hint": "添加你要监控的邮箱账户，支持 Gmail、杭电邮箱、QQ 邮箱等所有支持 IMAP 的邮箱",
+    "templates": {
+      "imap_account": {
+        "name": "IMAP 邮箱账户",
+        "hint": "填写邮箱的 IMAP 连接信息",
+        "items": {
+          "name": {
+            "description": "账户备注名",
+            "type": "string",
+            "default": "",
+            "hint": "例如：谷歌邮箱、QQ邮箱、工作邮箱"
+          },
+          "imap_server": {
+            "description": "IMAP 服务器地址",
+            "type": "string",
+            "default": "",
+            "hint": "例如：imap.gmail.com、imap.qq.com"
+          },
+          "imap_port": {
+            "description": "IMAP 端口",
+            "type": "int",
+            "default": 993,
+            "hint": "SSL 连接通常为 993"
+          },
+          "email": {
+            "description": "邮箱地址",
+            "type": "string",
+            "default": ""
+          },
+          "password": {
+            "description": "密码或应用专用密码",
+            "type": "string",
+            "default": "",
+            "hint": "当邮箱服务要求时，请填写授权码或应用专用密码",
+            "secret": true
+          },
+          "smtp_server": {
+            "description": "SMTP 服务器地址",
+            "type": "string",
+            "default": "",
+            "hint": "例如：smtp.gmail.com、smtp.qq.com"
+          },
+          "smtp_port": {
+            "description": "SMTP 端口",
+            "type": "int",
+            "default": 465,
+            "hint": "SSL 常用 465，STARTTLS 常用 587"
+          },
+          "smtp_use_ssl": {
+            "description": "SMTP 使用 SSL 连接",
+            "type": "bool",
+            "default": true,
+            "hint": "为 false 时将使用 STARTTLS"
+          },
+          "smtp_password": {
+            "description": "SMTP 密码或应用专用密码",
+            "type": "string",
+            "default": "",
+            "hint": "留空时默认复用上方的 IMAP 密码",
+            "secret": true
+          },
+          "use_ssl": {
+            "description": "IMAP 使用 SSL 连接",
+            "type": "bool",
+            "default": true,
+            "hint": "开启使用 TLS，关闭时要求服务器支持 STARTTLS。"
+          },
+          "oauth_provider": {
+            "type": "string",
+            "description": "邮箱授权服务",
+            "default": "",
+            "invisible": true
+          },
+          "oauth_id": {
+            "type": "string",
+            "description": "邮箱授权引用",
+            "default": "",
+            "invisible": true
+          }
+        }
+      }
+    },
+    "invisible": true
+  },
+  "check_interval": {
+    "description": "检查间隔（分钟）",
+    "type": "int",
+    "default": 5,
+    "hint": "每隔多少分钟检查一次新邮件，建议不低于 2 分钟",
+    "invisible": true
+  },
+  "display_timezone": {
+    "description": "通知显示时区",
+    "type": "string",
+    "default": "Asia/Shanghai",
+    "hint": "可直接选择常见时区；如果列表里没有需要的时区，请选择“自定义时区”并填写 IANA 时区名称",
+    "options": [
+      "Asia/Shanghai",
+      "Asia/Tokyo",
+      "Asia/Seoul",
+      "Asia/Hong_Kong",
+      "Asia/Taipei",
+      "UTC",
+      "Europe/London",
+      "Europe/Paris",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "__custom__"
+    ],
+    "labels": [
+      "北京时间 (Asia/Shanghai)",
+      "日本时间 (Asia/Tokyo)",
+      "韩国时间 (Asia/Seoul)",
+      "香港时间 (Asia/Hong_Kong)",
+      "台北时间 (Asia/Taipei)",
+      "UTC",
+      "英国时间 (Europe/London)",
+      "中欧时间 (Europe/Paris)",
+      "美国东部时间 (America/New_York)",
+      "美国中部时间 (America/Chicago)",
+      "美国山地时间 (America/Denver)",
+      "美国西部时间 (America/Los_Angeles)",
+      "自定义时区"
+    ],
+    "invisible": true
+  },
+  "display_timezone_custom": {
+    "description": "自定义时区",
+    "type": "string",
+    "default": "",
+    "hint": "填写 IANA 时区名称，例如 Asia/Singapore、Australia/Sydney、America/Phoenix",
+    "condition": {
+      "display_timezone": "__custom__"
+    },
+    "invisible": true
+  },
+  "admin_uids": {
+    "description": "管理员 UID 列表",
+    "type": "list",
+    "default": [],
+    "hint": "只有列表中的用户可以使用插件命令",
+    "invisible": true
+  },
+  "notify_umo": {
+    "description": "通知目标会话 ID",
+    "type": "string",
+    "default": "",
+    "hint": "可以通过 /mail_bind 绑定，也可以手动填写 unified_msg_origin",
+    "invisible": true
+  },
+  "mail_ai_filter": {
+    "description": "邮件主动筛选",
+    "type": "bool",
+    "default": false,
+    "hint": "黑白名单优先。开启后向已绑定会话的模型提供发件人与主题，仅明确判定不需提醒时静默。邮件保留在邮箱。",
+    "invisible": true
+  },
+  "mail_filter_prompt": {
+    "description": "邮件提醒偏好",
+    "type": "text",
+    "default": "提醒需要我处理、有具体期限或行程变动的邮件。仅在明确属于营销、促销或例行群发摘要时静默。",
+    "hint": "仅用于筛选。判断不清时仍提醒。",
+    "invisible": true
+  },
+  "ai_summary": {
+    "description": "启用 AI 摘要",
+    "type": "bool",
+    "default": false,
+    "hint": "可选，开启后将邮件主题和正文预览交由模型生成摘要，与主动筛选独立。",
+    "invisible": true
+  },
+  "ai_summary_provider_id": {
+    "description": "邮件摘要模型 ID",
+    "type": "string",
+    "default": "",
+    "hint": "留空使用通知会话的模型。指定模型失败时保留原预览，不转交其他模型。",
+    "invisible": true
+  },
+  "inject_to_context": {
+    "description": "把新邮件通知加入下次 AI 对话",
+    "type": "bool",
+    "default": false,
+    "hint": "仅在收件人本人的管理员私聊中，将最近 5 条已送达通知的摘要或预览发给对话模型。该轮暂停工具调用。邮件可能含隐私信息，请谨慎开启。",
+    "invisible": true
+  },
+  "blacklist_settings": {
+    "description": "黑名单设置",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用黑名单过滤",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，命中发件人、主题或正文任意黑名单规则的邮件不会推送"
+      },
+      "sender_rules": {
+        "description": "发件人规则",
+        "type": "list",
+        "default": [],
+        "hint": "支持完整邮箱、@域名后缀，或普通关键词包含匹配"
+      },
+      "subject_rules": {
+        "description": "主题规则",
+        "type": "list",
+        "default": [],
+        "hint": "使用不区分大小写的包含匹配"
+      },
+      "body_rules": {
+        "description": "正文规则",
+        "type": "list",
+        "default": [],
+        "hint": "使用不区分大小写的包含匹配"
+      }
+    },
+    "invisible": true
+  },
+  "whitelist_settings": {
+    "description": "白名单设置",
+    "type": "object",
+    "items": {
+      "enable": {
+        "description": "启用白名单过滤",
+        "type": "bool",
+        "default": false,
+        "hint": "开启后，只有命中至少一条白名单规则的邮件才会推送"
+      },
+      "sender_rules": {
+        "description": "发件人规则",
+        "type": "list",
+        "default": [],
+        "hint": "支持完整邮箱、@域名后缀，或普通关键词包含匹配"
+      },
+      "subject_rules": {
+        "description": "主题规则",
+        "type": "list",
+        "default": [],
+        "hint": "使用不区分大小写的包含匹配"
+      },
+      "body_rules": {
+        "description": "正文规则",
+        "type": "list",
+        "default": [],
+        "hint": "使用不区分大小写的包含匹配"
+      }
+    },
+    "invisible": true
+  },
+  "max_body_length": {
+    "description": "通知预览最大长度",
+    "type": "int",
+    "default": 500,
+    "hint": "通知中展示的正文字符上限，也会用于 AI 摘要输入",
+    "invisible": true
+  },
+  "filter_body_length": {
+    "description": "正文过滤最大长度",
+    "type": "int",
+    "default": 3000,
+    "hint": "用于正文黑白名单匹配的最大字符数",
+    "invisible": true
+  },
+  "sync_listen_host": {
+    "description": "内置接收器监听地址",
+    "type": "string",
+    "default": "127.0.0.1",
+    "hint": "在管理中心首次启用。支持 IP 地址、localhost 或 unix:/绝对路径/receiver.sock。仅允许受信任的 HTTPS 代理连接。",
+    "invisible": true
+  },
+  "sync_listen_port": {
+    "description": "内置接收器端口",
+    "type": "int",
+    "default": 8787,
+    "hint": "修改后重载插件，并更新 HTTPS 代理。",
+    "invisible": true
+  },
+  "sync_url": {
+    "description": "独立接收器地址（可选）",
+    "type": "string",
+    "default": "",
+    "hint": "使用内置接收器时，地址和令牌都留空。只在连接独立接收器时填写。",
+    "invisible": true
+  },
+  "sync_token": {
+    "description": "接收器签发的插件令牌",
+    "type": "string",
+    "default": "",
+    "secret": true,
+    "hint": "只绑定本人的一个授权范围。请勿填入设备密钥、Webhook 令牌或 AstrBot API Key。",
+    "invisible": true
+  },
+  "sync_owner_umo": {
+    "description": "本人私聊 UMO",
+    "type": "string",
+    "default": "",
+    "hint": "在管理中心「私聊与提醒」选择本人私聊，保存即绑定。手动填写完整的 平台实例:FriendMessage:会话ID 时，保存并重载后在该私聊发送 /同步绑定。",
+    "invisible": true
+  },
+  "sync_owner_id": {
+    "description": "本人在该平台的发送者 ID",
+    "type": "string",
+    "default": "",
+    "hint": "填写本人账户的发送者 ID，不能用显示名称、机器人 ID 或群号。",
+    "invisible": true
+  },
+  "sync_tasks": {
+    "description": "允许接管已暂停的本人私聊定时提醒",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "sync_alerts": {
+    "description": "将接收器的主动提醒发到本人绑定的私聊",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "sync_calendar_query": {
+    "description": "允许模型按需查日历",
+    "type": "bool",
+    "default": false,
+    "hint": "仅限本人绑定的私聊。模型可获得日历名称、日程标题和起止时间。与后台提醒的模型筛选权限分开。",
+    "invisible": true
+  },
+  "sync_calendar_write": {
+    "description": "允许模型直接增删改日程",
+    "type": "bool",
+    "default": false,
+    "hint": "需要连接 Google 日程读写授权并允许私聊模型查询。本人要求时可直接新建、修改和删除可写日历中的日程，无需逐次确认。",
+    "invisible": true
+  },
+  "sync_browser": {
+    "description": "允许本人私聊查询最近浏览",
+    "type": "bool",
+    "default": false,
+    "hint": "使用 /最近浏览 查看最近 10 条。开启后，询问最近看过的网页时，模型可通过工具读取站点、标题和时间。",
+    "invisible": true
+  },
+  "sync_context": {
+    "description": "允许本人私聊检索设备记录",
+    "type": "bool",
+    "default": false,
+    "hint": "使用 /查记录 关键词，默认查近 7 天。须在接收器授权来源，查询浏览记录还须开启最近浏览。",
+    "invisible": true
+  },
+  "mail_context": {
+    "description": "在本人记录检索中加入邮件",
+    "type": "bool",
+    "default": false,
+    "hint": "可独立开启。须绑定本人私聊，且同一私聊已绑定邮件通知、本人是邮件管理员。每个已选邮箱仅查最新 50 封的发件人和主题。",
+    "invisible": true
+  },
+  "mail_context_accounts": {
+    "description": "允许检索的邮箱地址",
+    "type": "list",
+    "default": [],
+    "hint": "逐项填写已配置邮箱的完整地址，最多 3 个。留空、地址重复或不能唯一匹配时不查邮件。",
+    "invisible": true
+  },
+  "sync_search_tool": {
+    "description": "允许模型查询已授权的记录片段",
+    "type": "bool",
+    "default": false,
+    "hint": "本人私聊可说「帮我查记录 项目」或「帮我对照昨天的浏览和微信消息」。模型供应商可能接收授权范围内的匹配片段、邮件信头或对照的浏览与通知。仅使用 /查记录 和 /对照记录 时可保持关闭。",
+    "invisible": true
+  },
+  "sync_skip_confirmation": {
+    "description": "免二次确认",
+    "type": "bool",
+    "default": false,
+    "hint": "本人私聊中已授权的设备消息和远程过滤规则直接投递，包括清空规则以及另行授权的丢弃规则。不会开启其他权限。",
+    "invisible": true
+  },
+  "sync_notices": {
+    "description": "允许向设备发送消息",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "sync_filters": {
+    "description": "允许为主设备定制过滤规则，默认须本人确认",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "sync_auto_filters": {
+    "description": "允许本人用“自动同步规则 ”开头的私聊直接发布",
+    "type": "bool",
+    "default": false,
+    "hint": "须同时允许定制规则。此快捷方式仅限尽快上传和合批，独立于免二次确认。",
+    "invisible": true
+  },
+  "sync_allow_drop": {
+    "description": "允许使用丢弃事件的规则",
+    "type": "bool",
+    "default": false,
+    "hint": "被丢弃的事件无法补传。须另外获得设备和接收器授权。开启免二次确认后也会直接发布此类规则。",
+    "invisible": true
+  },
+  "proactive_enabled": {
+    "description": "启用 AI 主动提醒",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_calendar": {
+    "description": "Google 主日历日程临近时提醒",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_calendar_model": {
+    "description": "让模型筛选日程，参考标题、起止时间和本人私聊人格",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_calendar_digest": {
+    "description": "日程也列入今日简报",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_mail": {
+    "description": "分析发给本人私聊的邮件主题和发件人",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_device": {
+    "description": "分析本人私聊的设备加急提醒",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_provider_id": {
+    "description": "提醒模型，留空使用本人私聊当前模型",
+    "type": "string",
+    "default": "",
+    "invisible": true
+  },
+  "proactive_prompt": {
+    "description": "筛选和整理偏好",
+    "type": "text",
+    "default": "只提醒需要我准备、出发、出席、及时处理或留意变更的事。无需行动的日历占位、例行打卡和推广静默。普通消息留到简报，同一件事只提醒一次。",
+    "invisible": true
+  },
+  "proactive_timezone": {
+    "description": "提醒时区",
+    "type": "string",
+    "default": "Asia/Shanghai",
+    "invisible": true
+  },
+  "proactive_lead": {
+    "description": "日程提前提醒分钟数",
+    "type": "int",
+    "default": 15,
+    "invisible": true
+  },
+  "proactive_digest": {
+    "description": "每日简报时间",
+    "type": "string",
+    "default": "08:00",
+    "invisible": true
+  },
+  "proactive_chat_history": {
+    "description": "允许提醒模型参考本人当前的 AstrBot 私聊，用于下一步建议和兴趣分享",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_predict": {
+    "description": "根据近期活动推测下一步并给出建议",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_predict_sources": {
+    "description": "用于下一步建议的历史记录来源",
+    "type": "list",
+    "default": [],
+    "invisible": true
+  },
+  "proactive_habits": {
+    "description": "在本地分析近七天重复的活动顺序",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_followup": {
+    "description": "在下一轮本人私聊临时附上刚送达的建议或兴趣分享",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_discover": {
+    "description": "偶尔按兴趣搜索并分享",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_topics": {
+    "description": "允许搜索的公开话题",
+    "type": "list",
+    "default": [],
+    "invisible": true
+  },
+  "proactive_discover_chat": {
+    "description": "在本地从本人私聊匹配常见兴趣",
+    "type": "bool",
+    "default": false,
+    "invisible": true
+  },
+  "proactive_discover_start": {
+    "description": "分享开始时间",
+    "type": "string",
+    "default": "08:00",
+    "invisible": true
+  },
+  "proactive_discover_end": {
+    "description": "分享结束时间",
+    "type": "string",
+    "default": "22:00",
+    "invisible": true
+  },
+  "proactive_discover_count": {
+    "description": "每个分享时段抽奖次数",
+    "type": "int",
+    "default": 1,
+    "invisible": true
   }
 }
