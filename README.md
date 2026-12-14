@@ -1,8 +1,12 @@
+<img src="./logo.png" alt="主动推送助手" width="96" height="96">
+
 # 主动推送助手
 
 作者 **3265204**。适用于 AstrBot 4.30.4 及以上版本。
 
-[下载稳定版 v2.0.0](https://github.com/3265204/astrbot_plugin_webhook_receiver/releases/tag/v2.0.0)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
+**[手机、电脑和浏览器客户端](https://github.com/3265204/personal-sync-client)** 可单独安装。只用日历、邮件或 Webhook 时无需安装客户端。
+
+[下载稳定版 v2.0.0](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
 
 让 AstrBot 按你的偏好筛选临近日程、新邮件和设备通知，沿用私聊人格给出提醒、每日简报或下一步建议。也可以让它根据[近期兴趣](#近期兴趣摘要)分享公开内容。多人共用时，各自绑定私聊、连接日历和配对设备。
 
@@ -31,11 +35,11 @@
 
 先确认 AstrBot 已升级到 **4.30.4 或以上版本**。在 AstrBot WebUI 的「插件」页选择一种安装方式。
 
-- **安装稳定版**。从 [v2.0.0 发布页](https://github.com/3265204/astrbot_plugin_webhook_receiver/releases/tag/v2.0.0) 下载 `astrbot_plugin_proactive_push-v2.0.0.zip`，直接上传 ZIP，无需解压。
+- **安装稳定版**。从 [v2.0.0 发布页](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0) 下载 `astrbot_plugin_proactive_push-v2.0.0.zip`，直接上传 ZIP，无需解压。
 - **从 GitHub 安装**。选择从仓库安装，复制下方地址。默认分支根目录已包含完整插件和内置接收器，无需另外打包。
 
 ```text
-https://github.com/3265204/astrbot_plugin_webhook_receiver
+https://github.com/3265204/astrbot_plugin_proactive_push
 ```
 
 安装完成后，从侧栏打开 **「扩展功能 → 主动推送中心」**，或在「插件 → 已安装 → 主动推送助手」点显示器图标「打开视图」。如果登录后停在 AstrBot 首页，请重新打开入口。遇到缺少依赖的提示时，检查 AstrBot 运行环境是否已安装 [requirements.txt](requirements.txt) 中的依赖。
@@ -44,13 +48,13 @@ https://github.com/3265204/astrbot_plugin_webhook_receiver
 
 ### 从旧版升级
 
-如果正在使用插件市场的「多入口 Webhook 通知推送」v1.1.0、GitHub 上的 [v1.2](https://github.com/3265204/astrbot_plugin_webhook_receiver/tree/v1.2) 或「个人同步与通知」内测版，请按下面的步骤覆盖安装一次。
+如果正在使用插件市场的「多入口 Webhook 通知推送」v1.1.0、GitHub 上的 [v1.2](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v1.2) 或「个人同步与通知」内测版，请按下面的步骤覆盖安装一次。
 
 1. 备份 AstrBot 配置、数据库和插件数据。**请勿先卸载旧插件。**
 2. 确认 AstrBot 版本满足要求。由于插件作者标识有变，旧版的「更新」可能提示下载的插件与已安装的插件不匹配。请按[首次安装](#首次安装)中的方法，从同一 GitHub 仓库安装，或直接上传新版 ZIP。
 3. 打开「主动推送中心 → 设置 → Webhook 入口」，核对入口和目标会话。原入口 ID、URL、密钥和推送目标沿用旧配置，无需重新创建。只设置过单个目标的旧入口会自动转为目标列表。
 
-插件内部名称和安装目录仍为 `astrbot_plugin_webhook_receiver`。若其他系统保存了完整的作者与插件标识，请改用 `3265204/astrbot_plugin_webhook_receiver`。
+插件内部名称和安装目录仍为 `astrbot_plugin_webhook_receiver`。GitHub 仓库已更名为 `astrbot_plugin_proactive_push`，该名称不影响旧版 Webhook 和客户端链接。若其他系统保存了完整的作者与插件标识，请改用 `3265204/astrbot_plugin_webhook_receiver`。
 
 ### 已有账号、配对和授权
 
@@ -268,9 +272,9 @@ https://github.com/3265204/astrbot_plugin_webhook_receiver
 
 ## 来源与许可
 
-**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.0 完整源代码](https://github.com/3265204/astrbot_plugin_webhook_receiver/tree/v2.0.0)包含内置接收器、管理中心及上述邮箱模块。
+**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.0 完整源代码](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v2.0.0)包含内置接收器、管理中心及上述邮箱模块。
 
-- **Webhook** 基于原项目 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_webhook_receiver) v1.1.0，保留多入口转发和 [消息校验](webhook_payload.py)。原 Webhook 代码的版权声明和 [MIT 许可](LICENSE.webhook) 随包保留。
+- **Webhook** 基于原项目 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_proactive_push) v1.1.0，保留多入口转发和 [消息校验](webhook_payload.py)。原 Webhook 代码的版权声明和 [MIT 许可](LICENSE.webhook) 随包保留。
 - **邮箱** 的原始代码及修改范围见[特别感谢](#特别感谢)。
 - **管理中心字体** 使用 Noto Sans SC，随附 [SIL Open Font License 1.1](pages/endpoints/OFL.txt)。浏览器从当前 AstrBot 服务加载字体。
 

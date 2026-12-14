@@ -4,7 +4,7 @@ desc: 原「多入口 Webhook 通知推送」。按偏好筛选日程、邮件�
 short_desc: 原「多入口 Webhook 通知推送」。AI 主动整理日程、邮件和兴趣提醒。感谢 gangcaiyoule 提供的邮箱插件代码。
 version: v2.0.0
 author: "3265204"
-repo: "https://github.com/3265204/astrbot_plugin_webhook_receiver"
+repo: "https://github.com/3265204/astrbot_plugin_proactive_push"
 category: productivity
 tags:
   - 主动推送

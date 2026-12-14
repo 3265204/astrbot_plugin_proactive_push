@@ -1,12 +1,12 @@
 # 更新日志
 
-## [v2.0.0](https://github.com/3265204/astrbot_plugin_webhook_receiver/releases/tag/v2.0.0)（2026-12-14）
+## [v2.0.0](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0)（2026-12-14）
 
 原「多入口 Webhook 通知推送」更名为 **主动推送助手**。作者为 **3265204**。在 AstrBot 侧栏打开「扩展功能 → 主动推送中心」即可管理原有 Webhook 和新增功能。
 
 ### 升级前请看
 
-- 需要 AstrBot **4.30.4 或以上版本**。从插件市场 v1.1.0、上一个 GitHub 公开版本 [v1.2](https://github.com/3265204/astrbot_plugin_webhook_receiver/tree/v1.2) 或原「个人同步与通知」升级时，请先备份，**不要卸载旧插件**。
+- 需要 AstrBot **4.30.4 或以上版本**。从插件市场 v1.1.0、上一个 GitHub 公开版本 [v1.2](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v1.2) 或原「个人同步与通知」升级时，请先备份，**不要卸载旧插件**。
 - 因作者标识变更，旧版的「更新」可能无法通过身份校验。请从原 GitHub 仓库覆盖安装一次，或上传 `astrbot_plugin_proactive_push-v2.0.0.zip`。详见[安装和升级](README.md#安装和升级)。
 - 原入口 ID、URL、凭据和通知目标保留。已有设备无需重新配对。首次启动时会复制旧署名下的成员设置和授权，原有数据保留，已有值优先。
 

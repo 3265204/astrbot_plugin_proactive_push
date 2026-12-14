@@ -168,4 +168,4 @@ with urlopen(request, timeout=30) as response:
 - 公网部署使用 HTTPS，并在反向代理中配置限流或 IP 白名单。
 - 不要在日志、截图或公开文档中暴露完整 API Key 和 Token。
 
-原 Webhook 模块来自 3265204 的 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_webhook_receiver)，保留 [MIT 许可文本](../LICENSE.webhook)。主动推送助手整合版采用 [AGPL-3.0](../LICENSE) 发布。
+原 Webhook 模块来自 3265204 的 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_proactive_push)，保留 [MIT 许可文本](../LICENSE.webhook)。主动推送助手整合版采用 [AGPL-3.0](../LICENSE) 发布。

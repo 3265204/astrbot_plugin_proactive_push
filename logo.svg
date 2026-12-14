@@ -1,0 +1,22 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>主动推送助手</title>
+  <defs>
+    <linearGradient id="gold" x1="0.3" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#FFDB66"/><stop offset=".58" stop-color="#FFC035"/><stop offset="1" stop-color="#FFAA12"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FFAC36"/><stop offset="1" stop-color="#F06B13"/>
+    </linearGradient>
+    <path id="star" d="M189 31c2-6 10-6 12 0 4 18 9 24 27 29 6 2 6 9 0 11-18 5-23 11-27 29-2 6-10 6-12 0-5-18-10-24-28-29-6-2-6-9 0-11 18-5 23-11 28-29Z"/>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="#fff"/>
+  <g transform="rotate(-12 125 135)">
+    <circle cx="124" cy="60" r="13" fill="#D88513"/>
+    <path d="M102 197a22 22 0 0 0 44 0z" fill="#D88513"/>
+    <path d="M46 168c14-15 18-25 19-47l1-9a58 58 0 0 1 116 0l1 9c1 22 5 32 19 47 8 9 2 22-10 22H56c-12 0-18-13-10-22Z" fill="url(#gold)"/>
+    <path d="M85 114c0-16 9-31 24-37" stroke="#FFF4C2" stroke-width="10" stroke-linecap="round"/>
+    <path d="M43 173c0 9 7 17 16 17h130c10 0 16-8 16-17-2 4-7 7-15 7H58c-8 0-12-3-15-7" fill="#F39B0B"/>
+  </g>
+  <use xlink:href="#star" stroke="white" stroke-width="15" stroke-linejoin="round"/>
+  <use xlink:href="#star" fill="url(#spark)"/>
+</svg>
