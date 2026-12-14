@@ -3,12 +3,13 @@
 import asyncio
 import hashlib
 import json
-import logging
 import math
 import time
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
+
+from astrbot.api import logger
 
 from ..mail.oauth import MailError
 from .discovery import Discovery
@@ -16,7 +17,6 @@ from .settings import _SCHEMA
 from .suggestions import Suggestions, private_persona
 from .triage import model_safe, triage
 
-logger = logging.getLogger(__name__)
 _STATE = "proactive_delivery_v1"
 _MAX_PENDING = 128
 _RETENTION = 48 * 3600

@@ -3,7 +3,6 @@
 import asyncio
 import hashlib
 import json
-import logging
 import re
 import secrets
 import time
@@ -13,12 +12,11 @@ from datetime import datetime
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import httpx
+from astrbot.api import logger
 
 from .client import SyncClient, SyncError, check_id, validate_notice, validate_rules
 from .private_message import direct_text, identity_issue
 from .search import is_search_request, owner_text
-
-logger = logging.getLogger(__name__)
 
 _STATUS = {
     "pending": "等待设备同步",

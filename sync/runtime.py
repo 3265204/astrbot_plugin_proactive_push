@@ -2,7 +2,6 @@
 
 import asyncio
 import errno
-import logging
 import os
 import socket
 import stat
@@ -11,7 +10,7 @@ from functools import cache
 from ipaddress import ip_address
 from pathlib import Path
 
-logger = logging.getLogger(__name__)
+from astrbot.api import logger
 
 _PUBLIC = {
     ("GET", "/health"),
