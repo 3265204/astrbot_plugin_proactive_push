@@ -6,7 +6,7 @@
 
 **[手机、电脑和浏览器客户端](https://github.com/3265204/personal-sync-client)** 可单独安装。只用日历、邮件或 Webhook 时无需安装客户端。
 
-[下载稳定版 v2.0.0](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
+[下载稳定版 v2.0.1](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.1)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
 
 让 AstrBot 按你的偏好筛选临近日程、新邮件和设备通知，沿用私聊人格给出提醒、每日简报或下一步建议。也可以让它根据[近期兴趣](#近期兴趣摘要)分享公开内容。多人共用时，各自绑定私聊、连接日历和配对设备。
 
@@ -35,7 +35,7 @@
 
 先确认 AstrBot 已升级到 **4.30.4 或以上版本**。在 AstrBot WebUI 的「插件」页选择一种安装方式。
 
-- **安装稳定版**。从 [v2.0.0 发布页](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0) 下载 `astrbot_plugin_proactive_push-v2.0.0.zip`，直接上传 ZIP，无需解压。
+- **安装稳定版**。从 [v2.0.1 发布页](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.1) 下载 `astrbot_plugin_proactive_push-v2.0.1.zip`，直接上传 ZIP，无需解压。
 - **从 GitHub 安装**。选择从仓库安装，复制下方地址。默认分支根目录已包含完整插件和内置接收器，无需另外打包。
 
 ```text
@@ -272,7 +272,7 @@ https://github.com/3265204/astrbot_plugin_proactive_push
 
 ## 来源与许可
 
-**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.0 完整源代码](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v2.0.0)包含内置接收器、管理中心及上述邮箱模块。
+**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.1 完整源代码](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v2.0.1)包含内置接收器、管理中心及上述邮箱模块。
 
 - **Webhook** 基于原项目 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_proactive_push) v1.1.0，保留多入口转发和 [消息校验](webhook_payload.py)。原 Webhook 代码的版权声明和 [MIT 许可](LICENSE.webhook) 随包保留。
 - **邮箱** 的原始代码及修改范围见[特别感谢](#特别感谢)。

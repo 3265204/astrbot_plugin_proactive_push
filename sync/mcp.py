@@ -106,7 +106,7 @@ def _server(manager, token, access, client_id):
     from mcp.shared.exceptions import McpError
 
     policy = instructions(access, client_id is not None)
-    server = Server("personal-sync", version="2.0.0", instructions=policy)
+    server = Server("personal-sync", version="2.0.1", instructions=policy)
     offered = _tools(access, client_id is not None)
 
     @server.list_prompts()

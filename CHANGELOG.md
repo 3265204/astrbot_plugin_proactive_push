@@ -1,5 +1,11 @@
 # 更新日志
 
+## [v2.0.1](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.1)（2026-12-14）
+
+### 修复
+
+- 同步模块统一使用 AstrBot 日志接口，修复插件审核中的日志导入规范问题。
+
 ## [v2.0.0](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.0)（2026-12-14）
 
 原「多入口 Webhook 通知推送」更名为 **主动推送助手**。作者为 **3265204**。在 AstrBot 侧栏打开「扩展功能 → 主动推送中心」即可管理原有 Webhook 和新增功能。
