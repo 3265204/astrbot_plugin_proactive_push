@@ -1,12 +1,12 @@
 """Infer public interests from private turns without generating search queries."""
 
-import asyncio
 import json
 import re
 
 from .anticipate import _compact, _sensitive
 from .discovery_search import valid_topic
 from .discovery_writer import _safe
+from .llm import generate_with_fallback
 from .triage import _unique_fields
 
 EXTRA_TOPICS = (
@@ -167,15 +167,14 @@ async def summarize_interests(
             "turns": rows,
             "known": _prior(choices, known),
         }
-        async with asyncio.timeout(_TIMEOUT):
-            provider = provider_id.strip() or await context.get_current_chat_provider_id(umo=umo)
-            if not provider:
-                return None
-            result = await context.llm_generate(
-                chat_provider_id=provider,
-                system_prompt=_TASK,
-                prompt=json.dumps(payload, ensure_ascii=False),
-            )
+        result = await generate_with_fallback(
+            context,
+            umo,
+            provider_id,
+            _TIMEOUT,
+            system_prompt=_TASK,
+            prompt=json.dumps(payload, ensure_ascii=False),
+        )
         return _parse(result.completion_text, choices, evidence, refusals)
     except Exception:  # noqa: BLE001 - failed summaries must not expose chat or provider data
         return None

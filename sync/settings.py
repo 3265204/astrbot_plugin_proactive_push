@@ -25,7 +25,8 @@ _GROUPS = {
     "proactive": (
         "proactive_enabled proactive_calendar proactive_mail proactive_device "
         "proactive_calendar_model proactive_calendar_digest "
-        "proactive_provider_id proactive_prompt proactive_timezone proactive_lead proactive_digest "
+        "proactive_provider_id proactive_prompt proactive_persona "
+        "proactive_timezone proactive_lead proactive_digest "
         "proactive_chat_history proactive_predict proactive_predict_sources proactive_habits proactive_followup "
         "proactive_discover proactive_topics proactive_discover_chat "
         "proactive_discover_start proactive_discover_end proactive_discover_count"

@@ -163,7 +163,7 @@ export function createProactiveUI(ui, { fields, choose, choices, timeZone, mailU
     updateHistory();
     const controls = stack(
       note("至少两条线索，近 15 分钟有活动才建议。每小时最多一条。"),
-      note("沿用本人私聊的 AstrBot 人格。提醒模型会收到人格提示和授权的线索。"),
+      note("开启「参考 AstrBot 人格整理」后，下一步建议会沿用本人私聊的 AstrBot 人格。提醒模型会收到人格提示和授权的线索。"),
       note("可参考勾选的近 1 小时邮件和设备加急提醒。开启「让模型筛选日程」后，还可参考提前提醒范围内的日程，最长 60 分钟。"),
       available.length ? el("strong", "", "另选近 1 小时的记录") : null,
       available.length ? list : null,
@@ -344,8 +344,8 @@ export function createProactiveUI(ui, { fields, choose, choices, timeZone, mailU
     const calendarExample = note("提醒偏好示例「只提醒我需要准备、赶路或有变更的事，例行占位静默。」");
     function updateCalendar() {
       modelScope.textContent = v.proactive_calendar_model
-        ? "模型会收到临近日程的标题、起止时间和本人私聊的人格提示，按提醒偏好筛选。不重要的日程可静默。模型不可用时改发普通提醒。"
-        : "临近日程由服务器本地直接提醒，不筛选。开启后，模型会收到日程标题、起止时间和本人私聊的人格提示。";
+        ? "模型会收到临近日程的标题、起止时间（开启人格整理时为本人私聊的人格提示），按提醒偏好筛选。不重要的日程可静默。模型不可用时改发普通提醒。"
+        : "临近日程由服务器本地直接提醒，不筛选。开启后，模型会收到日程标题、起止时间和本人私聊的人格提示（开启人格整理时）。";
       digestScope.textContent = v.proactive_calendar_model
         ? "列入简报后，今日剩余日程和全天活动的标题、起止时间也会发给模型，按相同偏好筛选。"
         : "将今日剩余日程和全天活动加入简报，日程信息仅在服务器本地整理。";
@@ -400,6 +400,8 @@ export function createProactiveUI(ui, { fields, choose, choices, timeZone, mailU
       note("模型供应商可能收到所选邮件和设备摘要与提醒偏好。AI 统一发送提醒，避免重复。关闭来源清空对应的待整理内容，关闭总开关会全部清空。"),
       el("h3", "", "提醒安排"),
       note("提醒、建议和分享只发到已绑定的本人私聊。"),
+      flag("proactive_persona", "参考 AstrBot 人格整理"),
+      note("用本人私聊当前人格的人设、称呼和口吻来整理 AI 提醒、每日简报和建议；关闭后使用普通语气。"),
       field("proactive_digest", "每日简报时间", "", "time"),
       timeZone(v, "proactive_timezone", "提醒时区"),
       choose(v, "proactive_provider_id", "提醒模型", choices(options.models), "跟随本人私聊"),

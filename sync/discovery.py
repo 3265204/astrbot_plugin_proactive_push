@@ -359,7 +359,7 @@ class Discovery:
         if not results or not current():
             self.status = "这次没有新的合适内容"
             return
-        persona = await private_persona(context, umo)
+        persona = await private_persona(context, umo, engine._setting("persona") is True)
         if not current():
             return
         choice = await compose(

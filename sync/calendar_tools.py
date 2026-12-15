@@ -13,6 +13,7 @@ import httpx
 
 from . import calendar_api
 from .calendar_window import window
+from .llm import generate_with_fallback
 from .search import is_search_request, owner_text
 from .triage import model_safe
 
@@ -38,15 +39,14 @@ async def _write_intent(sync, text):
     # event titles, returned data, hidden prompts, the proposed operation or credentials.
     context = sync.star.context
     try:
-        async with asyncio.timeout(12):
-            provider = await context.get_current_chat_provider_id(umo=sync.umo)
-            if not provider:
-                return None
-            response = await context.llm_generate(
-                chat_provider_id=provider,
-                system_prompt=_INTENT,
-                prompt=json.dumps({"message": text}, ensure_ascii=False),
-            )
+        response = await generate_with_fallback(
+            context,
+            sync.umo,
+            "",
+            12,
+            system_prompt=_INTENT,
+            prompt=json.dumps({"message": text}, ensure_ascii=False),
+        )
         verdict = response.completion_text.strip().casefold()
         return verdict if verdict in (*_OPERATIONS, "none") else None
     except Exception:  # noqa: BLE001 - never include provider diagnostics or prompts

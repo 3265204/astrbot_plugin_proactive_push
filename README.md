@@ -6,7 +6,7 @@
 
 **[手机、电脑和浏览器客户端](https://github.com/3265204/personal-sync-client)** 可单独安装。只用日历、邮件或 Webhook 时无需安装客户端。
 
-[下载稳定版 v2.0.1](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.1)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
+[下载稳定版 v2.0.3](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.3)，查看[安装与升级步骤](#安装和升级)或[更新日志](CHANGELOG.md)。
 
 让 AstrBot 按你的偏好筛选临近日程、新邮件和设备通知，沿用私聊人格给出提醒、每日简报或下一步建议。也可以让它根据[近期兴趣](#近期兴趣摘要)分享公开内容。多人共用时，各自绑定私聊、连接日历和配对设备。
 
@@ -35,7 +35,7 @@
 
 先确认 AstrBot 已升级到 **4.30.4 或以上版本**。在 AstrBot WebUI 的「插件」页选择一种安装方式。
 
-- **安装稳定版**。从 [v2.0.1 发布页](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.1) 下载 `astrbot_plugin_proactive_push-v2.0.1.zip`，直接上传 ZIP，无需解压。
+- **安装稳定版**。从 [v2.0.3 发布页](https://github.com/3265204/astrbot_plugin_proactive_push/releases/tag/v2.0.3) 下载 `astrbot_plugin_proactive_push-v2.0.3.zip`，直接上传 ZIP，无需解压。
 - **从 GitHub 安装**。选择从仓库安装，复制下方地址。默认分支根目录已包含完整插件和内置接收器，无需另外打包。
 
 ```text
@@ -218,7 +218,7 @@ https://github.com/3265204/astrbot_plugin_proactive_push
 | 参考近 7 天的习惯 | 只分析另选的记录来源。服务器在本地找出至少两个不同日期重复过的活动顺序，最多提供 3 条站点或活动类别摘要。旧记录原文留在本地 |
 | 让私聊接得上建议或分享 | 送达后 15 分钟内，插件在同一私聊的下一条普通文本对话中临时附上最近一条建议或分享正文，用一次即清除。该轮暂停工具调用。你可以直接问“你说的那两版怎么对照？” |
 
-启用建议后，插件会参考**本人私聊当前的 AstrBot 人格**来写建议和 AI 提醒。未选人格或读取失败时使用普通语气。选定的提醒模型可能收到最多 2000 字的人格提示、提醒偏好和授权内容，包括近期记录的文字片段。请避免把密钥写进人格或偏好。仅在另行授权后才会[参考 AstrBot 当前私聊](#参考-astrbot-当前私聊)。
+默认开启「参考 AstrBot 人格整理」，插件会用**本人私聊当前的 AstrBot 人格**来整理 AI 提醒、每日简报和建议；在「AI 主动提醒 → 自定义开关与时间 → 提醒安排」中关闭后使用普通语气。未选人格或读取失败时同样使用普通语气。选定的提醒模型可能收到最多 2000 字的人格提示、提醒偏好和授权内容，包括近期记录的文字片段。请避免把密钥写进人格或偏好。仅在另行授权后才会[参考 AstrBot 当前私聊](#参考-astrbot-当前私聊)。
 
 插件从近一小时的活动中选取最多 12 条，要求至少两条独立线索指向同一件事，其中一条来自最近 15 分钟的新活动。**每小时最多一条建议。**线索冲突、把握不足或模型出错时跳过建议，普通提醒照常处理。推测可能有误，插件只给出准备建议，不调用工具或替你执行。
 
@@ -272,7 +272,7 @@ https://github.com/3265204/astrbot_plugin_proactive_push
 
 ## 来源与许可
 
-**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.1 完整源代码](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v2.0.1)包含内置接收器、管理中心及上述邮箱模块。
+**主动推送助手整合版**由 3265204 维护，整体采用 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。[v2.0.3 完整源代码](https://github.com/3265204/astrbot_plugin_proactive_push/tree/v2.0.3)包含内置接收器、管理中心及上述邮箱模块。
 
 - **Webhook** 基于原项目 [astrbot_plugin_webhook_receiver](https://github.com/3265204/astrbot_plugin_proactive_push) v1.1.0，保留多入口转发和 [消息校验](webhook_payload.py)。原 Webhook 代码的版权声明和 [MIT 许可](LICENSE.webhook) 随包保留。
 - **邮箱** 的原始代码及修改范围见[特别感谢](#特别感谢)。

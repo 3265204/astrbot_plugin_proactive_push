@@ -539,6 +539,12 @@
     "default": "只提醒需要我准备、出发、出席、及时处理或留意变更的事。无需行动的日历占位、例行打卡和推广静默。普通消息留到简报，同一件事只提醒一次。",
     "invisible": true
   },
+  "proactive_persona": {
+    "description": "用本人私聊当前的 AstrBot 人格整理 AI 提醒、简报和建议",
+    "type": "bool",
+    "default": true,
+    "invisible": true
+  },
   "proactive_timezone": {
     "description": "提醒时区",
     "type": "string",

@@ -37,8 +37,10 @@ def available_sources(snapshot):
     return [name for name in PREDICTION_SOURCES if name in allowed]
 
 
-async def private_persona(context, umo):
+async def private_persona(context, umo, enabled=True):
     """Use AstrBot's effective per-session selection, including explicit no-persona."""
+    if enabled is not True:
+        return ""
     manager = getattr(context, "persona_manager", None)
     if not manager:
         return ""
@@ -279,7 +281,11 @@ class Suggestions:
             return None
         self._last_request = clock
         if persona is None:
-            persona = await private_persona(self.sync.star.context, self.sync.umo)
+            persona = (
+                await private_persona(self.sync.star.context, self.sync.umo)
+                if self.sync.config.get("proactive_persona", True) is True
+                else ""
+            )
         if (
             not self.enabled
             or self.sync.binding != binding

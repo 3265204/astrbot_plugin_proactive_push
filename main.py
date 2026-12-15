@@ -36,7 +36,7 @@ from .webhook_payload import (
 
 # Keep the installed name for upgrades. AstrBot also keys KV data by author.
 PLUGIN_NAME = "astrbot_plugin_webhook_receiver"
-PLUGIN_VERSION = "2.0.1"
+PLUGIN_VERSION = "2.0.3"
 
 # AstrBot 当前生成的完整开发者 API Key 为 ``abk_`` 加一段较长的字符串
 # URL-safe 随机字符；管理列表中的 12 位内容只是 key_prefix，不能用于鉴权

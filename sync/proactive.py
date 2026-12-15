@@ -529,9 +529,17 @@ class Proactive:
         for row in local:
             keys.append(row["key"])
             lines.append(_local_calendar(row))
+        # Every AI batch may use the bound private chat's AstrBot persona.
+        # Mail/device rows have no "stamp", so keying this on a stamp or on the
+        # optional suggestions feature left reminder-only batches without any
+        # persona.
         persona = None
-        if batch and (self.suggestions.enabled or any(row.get("stamp") for row in batch)):
-            persona = await private_persona(self.star.context, self.sync.umo)
+        if batch:
+            persona = (
+                await private_persona(self.star.context, self.sync.umo)
+                if self._setting("persona") is True
+                else ""
+            )
         calendar_lines, near = {}, []
         if batch:
             groups = await self._classify(batch, now, daily, persona or "", failures)
